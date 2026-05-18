@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 MBTI 알아보기</title>
+  <style>
+    /* ===== 기본 설정 ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      max-width: 600px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    /* ===== 시작 화면 ===== */
+    h1 {
+      font-size: 32px;
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 30px;
+    }
+
+    /* ===== 진행 바 ===== */
+    .progress-bar {
+      background: #eee;
+      border-radius: 10px;
+      height: 8px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    /* ===== 질문 영역 ===== */
+    .question {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 25px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      background: #f5f5f5;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      font-size: 16px;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .option:hover {
+      background: #ede7f6;
+      border-color: #764ba2;
+      transform: translateX(5px);
+    }
+
+    /* ===== 결과 화면 ===== */
+    .result-type {
+      font-size: 60px;
+      font-weight: bold;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 20px 0;
+    }
+
+    .result-name {
+      text-align: center;
+      font-size: 22px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .result-desc {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 12px;
+      line-height: 1.7;
+      color: #444;
+      margin-bottom: 25px;
+    }
+
+    .restart-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- 시작 화면 -->
+    <div id="start-screen">
+      <h1>🌟 나의 MBTI 알아보기</h1>
+      <p class="subtitle">8개의 질문으로 알아보는 나의 성격유형</p>
+      <button class="restart-btn" onclick="startQuiz()">시작하기</button>
+    </div>
+
+    <!-- 퀴즈 화면 -->
+    <div id="quiz-screen" class="hidden">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+      <p class="question" id="question-text"></p>
+      <div class="options" id="options"></div>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="result-screen" class="hidden">
+      <h1>당신의 MBTI는?</h1>
+      <div class="result-type" id="result-type"></div>
+      <p class="result-name" id="result-name"></p>
+      <div class="result-desc" id="result-desc"></div>
+      <button class="restart-btn" onclick="location.reload()">다시 하기</button>
+    </div>
+
+  </div>
+
+  <script>
+    // ===== 질문 데이터 =====
+    // 각 질문마다 두 개의 선택지가 있고, 어떤 성향에 점수를 줄지 정해둡니다.
+    const questions = [
+      {
+        q: "주말에 시간이 생겼다! 나는?",
+        a: { text: "친구들과 만나서 놀기", type: "E" },
+        b: { text: "집에서 혼자 쉬기", type: "I" }
+      },
+      {
+        q: "새로운 사람을 만났을 때, 나는?",
+        a: { text: "먼저 다가가서 말을 건다", type: "E" },
+        b: { text: "상대가 먼저 말 걸 때까지 기다린다", type: "I" }
+      },
+      {
+        q: "어떤 영화를 더 좋아하나요?",
+        a: { text: "현실적이고 사실에 기반한 이야기", type: "S" },
+        b: { text: "상상력 가득한 판타지/SF", type: "N" }
+      },
+      {
+        q: "공부할 때 나는?",
+        a: { text: "구체적인 예시와 정해진 방법으로", type: "S" },
+        b: { text: "전체 흐름을 파악하고 내 방식대로", type: "N" }
+      },
+      {
+        q: "친구가 고민을 털어놓을 때, 나는?",
+        a: { text: "문제를 분석하고 해결책을 제시한다", type: "T" },
+        b: { text: "공감하고 위로해준다", type: "F" }
+      },
+      {
+        q: "결정을 내릴 때 더 중요한 것은?",
+        a: { text: "객관적인 사실과 논리", type: "T" },
+        b: { text: "사람들의 감정과 관계", type: "F" }
+      },
+      {
+        q: "여행을 갈 때 나는?",
+        a: { text: "꼼꼼하게 계획을 세운다", type: "J" },
+        b: { text: "그때그때 즉흥적으로 정한다", type: "P" }
+      },
+      {
+        q: "방학 숙제를 할 때 나는?",
+        a: { text: "미리미리 계획해서 끝낸다", type: "J" },
+        b: { text: "마감 직전에 몰아서 한다", type: "P" }
+      }
+    ];
+
+    // ===== MBTI 16가지 유형 설명 =====
+    const mbtiInfo = {
+      "ISTJ": { name: "신중한 현실주의자", desc: "책임감 강하고 성실하며, 한번 마음먹은 일은 끝까지 해내는 타입입니다." },
+      "ISFJ": { name: "용감한 수호자", desc: "따뜻하고 헌신적이며, 주변 사람을 세심하게 챙기는 타입입니다." },
+      "INFJ": { name: "선의의 옹호자", desc: "이상이 높고 통찰력이 뛰어나며, 의미 있는 일에 깊이 몰두하는 타입입니다." },
+      "INTJ": { name: "용의주도한 전략가", desc: "독립적이고 분석적이며, 큰 그림을 그리고 계획대로 실행하는 타입입니다." },
+      "ISTP": { name: "만능 재주꾼", desc: "조용하지만 호기심이 많고, 손으로 만들고 분해하기를 좋아하는 타입입니다." },
+      "ISFP": { name: "호기심 많은 예술가", desc: "온화하고 감수성이 풍부하며, 자유롭게 자신을 표현하는 타입입니다." },
+      "INFP": { name: "열정적인 중재자", desc: "이상주의적이고 창의적이며, 자신의 가치관을 소중히 여기는 타입입니다." },
+      "INTP": { name: "논리적인 사색가", desc: "지적 호기심이 강하고, 복잡한 문제를 분석하기를 좋아하는 타입입니다." },
+      "ESTP": { name: "모험을 즐기는 사업가", desc: "활동적이고 현실적이며, 새로운 도전을 즐기는 타입입니다." },
+      "ESFP": { name: "자유로운 영혼의 연예인", desc: "사교적이고 즉흥적이며, 분위기 메이커 역할을 하는 타입입니다." },
+      "ENFP": { name: "재기발랄한 활동가", desc: "열정적이고 창의적이며, 새로운 가능성을 발견하기를 좋아하는 타입입니다." },
+      "ENTP": { name: "뜨거운 논쟁을 즐기는 변론가", desc: "재치 있고 도전적이며, 토론과 새로운 아이디어를 즐기는 타입입니다." },
+      "ESTJ": { name: "엄격한 관리자", desc: "체계적이고 책임감이 강하며, 조직을 효율적으로 이끄는 타입입니다." },
+      "ESFJ": { name: "사교적인 외교관", desc: "친절하고 협력적이며, 사람들과의 조화를 중시하는 타입입니다." },
+      "ENFJ": { name: "정의로운 사회운동가", desc: "카리스마 있고 이타적이며, 다른 사람의 성장을 돕는 타입입니다." },
+      "ENTJ": { name: "대담한 통솔자", desc: "결단력 있고 추진력이 강하며, 목표를 향해 사람들을 이끄는 타입입니다." }
+    };
+
+    // ===== 상태 변수 =====
+    let currentQuestion = 0;
+    let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+    // ===== 함수 정의 =====
+    function startQuiz() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("question-text").textContent = q.q;
+      
+      // 진행률 업데이트
+      const progress = (currentQuestion / questions.length) * 100;
+      document.getElementById("progress").style.width = progress + "%";
+
+      // 선택지 만들기
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      
+      const btnA = document.createElement("button");
+      btnA.className = "option";
+      btnA.textContent = q.a.text;
+      btnA.onclick = () => selectAnswer(q.a.type);
+      optionsDiv.appendChild(btnA);
+
+      const btnB = document.createElement("button");
+      btnB.className = "option";
+      btnB.textContent = q.b.text;
+      btnB.onclick = () => selectAnswer(q.b.type);
+      optionsDiv.appendChild(btnB);
+    }
+
+    function selectAnswer(type) {
+      scores[type]++;
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      // MBTI 유형 결정
+      const mbti = 
+        (scores.E >= scores.I ? "E" : "I") +
+        (scores.S >= scores.N ? "S" : "N") +
+        (scores.T >= scores.F ? "T" : "F") +
+        (scores.J >= scores.P ? "J" : "P");
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("result-type").textContent = mbti;
+      document.getElementById("result-name").textContent = mbtiInfo[mbti].name;
+      document.getElementById("result-desc").textContent = mbtiInfo[mbti].desc;
+    }
+  </script>
+</body>
+</html>
